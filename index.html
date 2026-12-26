@@ -6,21 +6,40 @@
 <title>StudyKit</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #101418; color: #e8edf2; }
-  main { text-align: center; padding: 2rem; }
+  main { text-align: center; padding: 2rem; width: min(560px, 92vw); box-sizing: border-box; }
   h1 { margin: 0 0 .25rem; font-size: 2rem; }
+  h2 { margin: 2.5rem 0 .25rem; font-size: 1.3rem; }
   p { color: #9fb0c0; margin: 0 0 2rem; }
   #time { font-size: 5rem; font-variant-numeric: tabular-nums; margin-bottom: 1.5rem; }
   button { font: inherit; padding: .6rem 1.4rem; margin: 0 .3rem; border: 0; border-radius: .5rem; background: #2b6cb0; color: #fff; cursor: pointer; }
   button.secondary { background: #2a333d; }
+  #card { min-height: 9rem; display: grid; place-items: center; padding: 1.5rem; margin: 1rem 0; border: 1px solid #2a333d; border-radius: .8rem; background: #161c22; font-size: 1.25rem; cursor: pointer; overflow-wrap: anywhere; }
+  #card small { display: block; margin-top: .75rem; color: #9fb0c0; font-size: .85rem; }
+  #count { color: #9fb0c0; margin-bottom: .75rem; }
+  form { display: grid; gap: .6rem; margin-top: 1.25rem; }
+  input { font: inherit; padding: .65rem .8rem; border: 1px solid #2a333d; border-radius: .5rem; background: #161c22; color: #e8edf2; }
 </style>
 </head>
 <body>
 <main>
   <h1>StudyKit</h1>
-  <p>One small feature every day. Day 1: study timer.</p>
+  <p>One small feature every day. Day 1: study timer. Day 2: flashcards.</p>
   <div id="time">25:00</div>
   <button id="toggle">Start</button>
   <button id="reset" class="secondary">Reset</button>
+
+  <h2>Flashcards</h2>
+  <div id="count"></div>
+  <div id="card" title="Click to flip"></div>
+  <button id="prev" class="secondary">Previous</button>
+  <button id="flip">Flip</button>
+  <button id="next" class="secondary">Next</button>
+  <button id="remove" class="secondary">Delete</button>
+  <form id="add">
+    <input id="question" placeholder="Question" required maxlength="300">
+    <input id="answer" placeholder="Answer" required maxlength="300">
+    <button type="submit">Add card</button>
+  </form>
 </main>
 <script>
   const TOTAL = 25 * 60;
@@ -44,6 +63,54 @@
     clearInterval(timer); timer = null; left = TOTAL; toggle.textContent = 'Start'; show();
   };
   show();
+
+  const starter = [
+    { q: 'What is the derivative of x squared?', a: '2x' },
+    { q: 'What does CPU stand for?', a: 'Central Processing Unit' }
+  ];
+  let cards;
+  try { cards = JSON.parse(localStorage.getItem('studykit-cards')) || starter; }
+  catch { cards = starter; }
+  if (!Array.isArray(cards)) cards = starter;
+  let index = 0, flipped = false;
+  const cardEl = document.getElementById('card');
+  const countEl = document.getElementById('count');
+  function save() { localStorage.setItem('studykit-cards', JSON.stringify(cards)); }
+  function renderCard() {
+    if (!cards.length) {
+      countEl.textContent = 'No cards yet';
+      cardEl.textContent = 'Add your first card below.';
+      return;
+    }
+    index = Math.max(0, Math.min(index, cards.length - 1));
+    countEl.textContent = 'Card ' + (index + 1) + ' of ' + cards.length;
+    cardEl.textContent = flipped ? cards[index].a : cards[index].q;
+    const hint = document.createElement('small');
+    hint.textContent = flipped ? 'Answer. Click to see the question.' : 'Question. Click to see the answer.';
+    cardEl.appendChild(hint);
+  }
+  function flip() { if (cards.length) { flipped = !flipped; renderCard(); } }
+  cardEl.onclick = flip;
+  document.getElementById('flip').onclick = flip;
+  document.getElementById('next').onclick = () => {
+    if (cards.length) { index = (index + 1) % cards.length; flipped = false; renderCard(); }
+  };
+  document.getElementById('prev').onclick = () => {
+    if (cards.length) { index = (index - 1 + cards.length) % cards.length; flipped = false; renderCard(); }
+  };
+  document.getElementById('remove').onclick = () => {
+    if (!cards.length) return;
+    cards.splice(index, 1); flipped = false; save(); renderCard();
+  };
+  document.getElementById('add').onsubmit = (event) => {
+    event.preventDefault();
+    const q = document.getElementById('question').value.trim();
+    const a = document.getElementById('answer').value.trim();
+    if (!q || !a) return;
+    cards.push({ q, a }); index = cards.length - 1; flipped = false;
+    event.target.reset(); save(); renderCard();
+  };
+  renderCard();
 </script>
 </body>
 </html>

@@ -17,13 +17,19 @@
   #card small { display: block; margin-top: .75rem; color: #9fb0c0; font-size: .85rem; }
   #count { color: #9fb0c0; margin-bottom: .75rem; }
   form { display: grid; gap: .6rem; margin-top: 1.25rem; }
+  #formula-search { width: 100%; box-sizing: border-box; margin-top: 1rem; }
+  #formulas { text-align: left; margin: 1rem 0 0; padding: 0; list-style: none; }
+  #formulas li { padding: .7rem .9rem; margin-bottom: .5rem; border: 1px solid #2a333d; border-radius: .5rem; background: #161c22; cursor: pointer; }
+  #formulas b { display: block; font-weight: 600; }
+  #formulas span { color: #9fb0c0; font-size: .9rem; }
+  #formula-note { color: #9fb0c0; font-size: .85rem; margin-top: .5rem; }
   input { font: inherit; padding: .65rem .8rem; border: 1px solid #2a333d; border-radius: .5rem; background: #161c22; color: #e8edf2; }
 </style>
 </head>
 <body>
 <main>
   <h1>StudyKit</h1>
-  <p>One small feature every day. Day 1: study timer. Day 2: flashcards.</p>
+  <p>One small feature every day. Day 1: study timer. Day 2: flashcards. Day 3: formulas.</p>
   <div id="time">25:00</div>
   <button id="toggle">Start</button>
   <button id="reset" class="secondary">Reset</button>
@@ -40,6 +46,11 @@
     <input id="answer" placeholder="Answer" required maxlength="300">
     <button type="submit">Add card</button>
   </form>
+
+  <h2>Formulas</h2>
+  <input id="formula-search" type="search" placeholder="Search formulas, for example sin or integral" aria-label="Search formulas">
+  <ul id="formulas"></ul>
+  <div id="formula-note">Click a formula to copy it.</div>
 </main>
 <script>
   const TOTAL = 25 * 60;
@@ -111,6 +122,56 @@
     event.target.reset(); save(); renderCard();
   };
   renderCard();
+
+  const formulas = [
+    ['Power rule', 'd/dx (x^n) = n x^(n-1)'],
+    ['Derivative of sin x', 'd/dx (sin x) = cos x'],
+    ['Derivative of cos x', 'd/dx (cos x) = -sin x'],
+    ['Derivative of tan x', 'd/dx (tan x) = sec^2 x'],
+    ['Derivative of e^x', 'd/dx (e^x) = e^x'],
+    ['Derivative of ln x', 'd/dx (ln x) = 1/x'],
+    ['Product rule', 'd/dx (u v) = u v\' + v u\''],
+    ['Quotient rule', 'd/dx (u/v) = (v u\' - u v\') / v^2'],
+    ['Chain rule', 'd/dx f(g(x)) = f\'(g(x)) g\'(x)'],
+    ['Integral of x^n', 'integral x^n dx = x^(n+1)/(n+1) + C, n not -1'],
+    ['Integral of 1/x', 'integral (1/x) dx = ln |x| + C'],
+    ['Integral of sin x', 'integral sin x dx = -cos x + C'],
+    ['Integral of cos x', 'integral cos x dx = sin x + C'],
+    ['Integral of e^x', 'integral e^x dx = e^x + C'],
+    ['Integral of sec^2 x', 'integral sec^2 x dx = tan x + C']
+  ];
+  const formulaList = document.getElementById('formulas');
+  const formulaNote = document.getElementById('formula-note');
+  function renderFormulas(query) {
+    const q = (query || '').trim().toLowerCase();
+    formulaList.textContent = '';
+    const shown = formulas.filter(([name, rule]) =>
+      !q || (name + ' ' + rule).toLowerCase().includes(q));
+    if (!shown.length) {
+      const li = document.createElement('li');
+      li.textContent = 'No formula matches your search.';
+      formulaList.appendChild(li);
+      return;
+    }
+    shown.forEach(([name, rule]) => {
+      const li = document.createElement('li');
+      li.title = 'Click to copy';
+      const b = document.createElement('b'); b.textContent = name;
+      const span = document.createElement('span'); span.textContent = rule;
+      li.append(b, span);
+      li.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(rule);
+          formulaNote.textContent = 'Copied: ' + rule;
+        } catch {
+          formulaNote.textContent = rule;
+        }
+      };
+      formulaList.appendChild(li);
+    });
+  }
+  document.getElementById('formula-search').oninput = (event) => renderFormulas(event.target.value);
+  renderFormulas('');
 </script>
 </body>
 </html>

@@ -23,13 +23,15 @@
   #formulas b { display: block; font-weight: 600; }
   #formulas span { color: #9fb0c0; font-size: .9rem; }
   #formula-note { color: #9fb0c0; font-size: .85rem; margin-top: .5rem; }
+  #quiz-question { min-height: 4rem; display: grid; place-items: center; padding: 1rem; margin: 1rem 0; border: 1px solid #2a333d; border-radius: .8rem; background: #161c22; font-size: 1.15rem; }
+  #quiz-note { color: #9fb0c0; margin-top: .75rem; min-height: 1.4rem; }
   input { font: inherit; padding: .65rem .8rem; border: 1px solid #2a333d; border-radius: .5rem; background: #161c22; color: #e8edf2; }
 </style>
 </head>
 <body>
 <main>
   <h1>StudyKit</h1>
-  <p>One small feature every day. Day 1: study timer. Day 2: flashcards. Day 3: formulas.</p>
+  <p>One small feature every day. Day 1: study timer. Day 2: flashcards. Day 3: formulas. Day 4: quiz mode.</p>
   <div id="time">25:00</div>
   <button id="toggle">Start</button>
   <button id="reset" class="secondary">Reset</button>
@@ -51,6 +53,17 @@
   <input id="formula-search" type="search" placeholder="Search formulas, for example sin or integral" aria-label="Search formulas">
   <ul id="formulas"></ul>
   <div id="formula-note">Click a formula to copy it.</div>
+
+  <h2>Quiz mode</h2>
+  <div id="quiz-count"></div>
+  <div id="quiz-question"></div>
+  <form id="quiz-form">
+    <input id="quiz-answer" placeholder="Type your answer" maxlength="300" autocomplete="off">
+    <button type="submit">Check answer</button>
+  </form>
+  <div id="quiz-note"></div>
+  <button id="quiz-next" class="secondary">Next question</button>
+  <button id="quiz-restart" class="secondary">Restart quiz</button>
 </main>
 <script>
   const TOTAL = 25 * 60;
@@ -172,6 +185,55 @@
   }
   document.getElementById('formula-search').oninput = (event) => renderFormulas(event.target.value);
   renderFormulas('');
+
+  let quizIndex = 0, quizScore = 0, quizDone = false;
+  const quizCount = document.getElementById('quiz-count');
+  const quizQuestion = document.getElementById('quiz-question');
+  const quizNote = document.getElementById('quiz-note');
+  const quizInput = document.getElementById('quiz-answer');
+  function clean(text) { return text.trim().toLowerCase().replace(/\s+/g, ' '); }
+  function renderQuiz() {
+    if (!cards.length) {
+      quizCount.textContent = 'No cards yet';
+      quizQuestion.textContent = 'Add a flashcard above, then come back to quiz yourself.';
+      return;
+    }
+    if (quizIndex >= cards.length) {
+      quizCount.textContent = 'Quiz finished';
+      quizQuestion.textContent = 'Score: ' + quizScore + ' of ' + cards.length;
+      quizNote.textContent = 'Press Restart quiz to try again.';
+      return;
+    }
+    quizCount.textContent = 'Question ' + (quizIndex + 1) + ' of ' + cards.length + ' - Score ' + quizScore;
+    quizQuestion.textContent = cards[quizIndex].q;
+  }
+  document.getElementById('quiz-form').onsubmit = (event) => {
+    event.preventDefault();
+    if (!cards.length || quizIndex >= cards.length || quizDone) return;
+    const given = clean(quizInput.value);
+    if (!given) return;
+    quizDone = true;
+    if (given === clean(cards[quizIndex].a)) {
+      quizScore++;
+      quizNote.textContent = 'Correct.';
+    } else {
+      quizNote.textContent = 'Not quite. Correct answer: ' + cards[quizIndex].a;
+    }
+    renderQuiz();
+    if (quizIndex < cards.length) quizQuestion.textContent = cards[quizIndex].q;
+  };
+  document.getElementById('quiz-next').onclick = () => {
+    if (!cards.length) return;
+    if (quizIndex < cards.length) quizIndex++;
+    quizDone = false; quizInput.value = ''; quizNote.textContent = '';
+    renderQuiz(); quizInput.focus();
+  };
+  document.getElementById('quiz-restart').onclick = () => {
+    quizIndex = 0; quizScore = 0; quizDone = false;
+    quizInput.value = ''; quizNote.textContent = '';
+    renderQuiz(); quizInput.focus();
+  };
+  renderQuiz();
 </script>
 </body>
 </html>

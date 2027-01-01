@@ -5,40 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StudyKit</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #101418; color: #e8edf2; }
+  :root { --bg: #101418; --surface: var(--surface); --border: var(--border); --text: #e8edf2; --muted: var(--muted); --accent: #2b6cb0; }
+  :root[data-theme="light"] { --bg: #f4f6f8; --surface: #ffffff; --border: #d3dce4; --text: #17202a; --muted: #5b6b7a; --accent: #2b6cb0; }
+  body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); }
   main { text-align: center; padding: 2rem; width: min(560px, 92vw); box-sizing: border-box; }
   h1 { margin: 0 0 .25rem; font-size: 2rem; }
   h2 { margin: 2.5rem 0 .25rem; font-size: 1.3rem; }
-  p { color: #9fb0c0; margin: 0 0 2rem; }
+  p { color: var(--muted); margin: 0 0 2rem; }
   #time { font-size: 5rem; font-variant-numeric: tabular-nums; margin-bottom: 1.5rem; }
-  button { font: inherit; padding: .6rem 1.4rem; margin: 0 .3rem; border: 0; border-radius: .5rem; background: #2b6cb0; color: #fff; cursor: pointer; }
-  button.secondary { background: #2a333d; }
-  #card { min-height: 9rem; display: grid; place-items: center; padding: 1.5rem; margin: 1rem 0; border: 1px solid #2a333d; border-radius: .8rem; background: #161c22; font-size: 1.25rem; cursor: pointer; overflow-wrap: anywhere; }
-  #card small { display: block; margin-top: .75rem; color: #9fb0c0; font-size: .85rem; }
-  #count { color: #9fb0c0; margin-bottom: .75rem; }
+  button { font: inherit; padding: .6rem 1.4rem; margin: 0 .3rem; border: 0; border-radius: .5rem; background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: var(--border); color: var(--text); }
+  #card { min-height: 9rem; display: grid; place-items: center; padding: 1.5rem; margin: 1rem 0; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface); font-size: 1.25rem; cursor: pointer; overflow-wrap: anywhere; }
+  #card small { display: block; margin-top: .75rem; color: var(--muted); font-size: .85rem; }
+  #count { color: var(--muted); margin-bottom: .75rem; }
   form { display: grid; gap: .6rem; margin-top: 1.25rem; }
   #formula-search { width: 100%; box-sizing: border-box; margin-top: 1rem; }
   #formulas { text-align: left; margin: 1rem 0 0; padding: 0; list-style: none; }
-  #formulas li { padding: .7rem .9rem; margin-bottom: .5rem; border: 1px solid #2a333d; border-radius: .5rem; background: #161c22; cursor: pointer; }
+  #formulas li { padding: .7rem .9rem; margin-bottom: .5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); cursor: pointer; }
   #formulas b { display: block; font-weight: 600; }
-  #formulas span { color: #9fb0c0; font-size: .9rem; }
-  #formula-note { color: #9fb0c0; font-size: .85rem; margin-top: .5rem; }
-  #quiz-question { min-height: 4rem; display: grid; place-items: center; padding: 1rem; margin: 1rem 0; border: 1px solid #2a333d; border-radius: .8rem; background: #161c22; font-size: 1.15rem; }
-  #quiz-note { color: #9fb0c0; margin-top: .75rem; min-height: 1.4rem; }
-  #todo-count { color: #9fb0c0; margin-top: .5rem; }
+  #formulas span { color: var(--muted); font-size: .9rem; }
+  #formula-note { color: var(--muted); font-size: .85rem; margin-top: .5rem; }
+  #quiz-question { min-height: 4rem; display: grid; place-items: center; padding: 1rem; margin: 1rem 0; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface); font-size: 1.15rem; }
+  #quiz-note { color: var(--muted); margin-top: .75rem; min-height: 1.4rem; }
+  #todo-count { color: var(--muted); margin-top: .5rem; }
   #todos { text-align: left; margin: 1rem 0 0; padding: 0; list-style: none; }
-  #todos li { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; margin-bottom: .5rem; border: 1px solid #2a333d; border-radius: .5rem; background: #161c22; }
+  #todos li { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; margin-bottom: .5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
   #todos li span { flex: 1; overflow-wrap: anywhere; }
-  #todos li.done span { color: #9fb0c0; text-decoration: line-through; }
+  #todos li.done span { color: var(--muted); text-decoration: line-through; }
   #todos input[type="checkbox"] { width: 1.1rem; height: 1.1rem; }
   #todos button { padding: .35rem .8rem; }
-  input { font: inherit; padding: .65rem .8rem; border: 1px solid #2a333d; border-radius: .5rem; background: #161c22; color: #e8edf2; }
+  #theme-toggle { margin-bottom: 1.5rem; }
+  input { font: inherit; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); color: var(--text); }
 </style>
 </head>
 <body>
 <main>
   <h1>StudyKit</h1>
-  <p>One small feature every day. Day 1: study timer. Day 2: flashcards. Day 3: formulas. Day 4: quiz mode. Day 5: to-do list.</p>
+  <p>One small feature every day. Day 1: study timer. Day 2: flashcards. Day 3: formulas. Day 4: quiz mode. Day 5: to-do list. Day 6: light and dark theme.</p>
+  <button id="theme-toggle" class="secondary" type="button">Switch to light theme</button>
   <div id="time">25:00</div>
   <button id="toggle">Start</button>
   <button id="reset" class="secondary">Reset</button>
@@ -82,6 +86,23 @@
   <button id="todo-clear" class="secondary">Clear done tasks</button>
 </main>
 <script>
+  const themeToggle = document.getElementById('theme-toggle');
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeToggle.textContent = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+    themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+  }
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('studykit-theme'); } catch {}
+  applyTheme(savedTheme === 'light' || savedTheme === 'dark'
+    ? savedTheme
+    : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  themeToggle.onclick = () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem('studykit-theme', next); } catch {}
+  };
+
   const TOTAL = 25 * 60;
   let left = TOTAL, timer = null;
   const timeEl = document.getElementById('time');

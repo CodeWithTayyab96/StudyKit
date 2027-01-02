@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StudyKit</title>
 <style>
-  :root { --bg: #101418; --surface: var(--surface); --border: var(--border); --text: #e8edf2; --muted: var(--muted); --accent: #2b6cb0; }
+  :root { --bg: #101418; --surface: #1a2129; --border: #33404d; --text: #e8edf2; --muted: #9fb0c0; --accent: #2b6cb0; }
   :root[data-theme="light"] { --bg: #f4f6f8; --surface: #ffffff; --border: #d3dce4; --text: #17202a; --muted: #5b6b7a; --accent: #2b6cb0; }
   body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); }
   main { text-align: center; padding: 2rem; width: min(560px, 92vw); box-sizing: border-box; }
@@ -35,13 +35,20 @@
   #todos input[type="checkbox"] { width: 1.1rem; height: 1.1rem; }
   #todos button { padding: .35rem .8rem; }
   #theme-toggle { margin-bottom: 1.5rem; }
+  #notes { text-align: left; margin: 1rem 0 0; padding: 0; list-style: none; }
+  #notes li { padding: .7rem .9rem; margin-bottom: .5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+  #notes b { display: block; overflow-wrap: anywhere; }
+  #notes span { display: block; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; margin: .35rem 0 .6rem; }
+  #notes button { padding: .35rem .8rem; margin-left: 0; }
+  #note-count { color: var(--muted); margin-top: .5rem; }
+  textarea { font: inherit; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); color: var(--text); resize: vertical; }
   input { font: inherit; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); color: var(--text); }
 </style>
 </head>
 <body>
 <main>
   <h1>StudyKit</h1>
-  <p>One small feature every day. Day 1: study timer. Day 2: flashcards. Day 3: formulas. Day 4: quiz mode. Day 5: to-do list. Day 6: light and dark theme.</p>
+  <p>One small feature every day. Day 1: study timer. Day 2: flashcards. Day 3: formulas. Day 4: quiz mode. Day 5: to-do list. Day 6: light and dark theme. Day 7: quick study notes.</p>
   <button id="theme-toggle" class="secondary" type="button">Switch to light theme</button>
   <div id="time">25:00</div>
   <button id="toggle">Start</button>
@@ -84,6 +91,16 @@
   </form>
   <ul id="todos"></ul>
   <button id="todo-clear" class="secondary">Clear done tasks</button>
+
+  <h2>Quick study notes</h2>
+  <div id="note-count"></div>
+  <form id="note-form">
+    <input id="note-title" placeholder="Note title, for example Linked list" maxlength="120" autocomplete="off">
+    <textarea id="note-body" placeholder="Write the key points here" maxlength="2000" rows="4"></textarea>
+    <button type="submit">Save note</button>
+  </form>
+  <input id="note-search" type="search" placeholder="Search your notes" aria-label="Search your notes" style="width:100%;box-sizing:border-box;margin-top:1rem">
+  <ul id="notes"></ul>
 </main>
 <script>
   const themeToggle = document.getElementById('theme-toggle');
@@ -313,6 +330,45 @@
     saveTodos(); renderTodos();
   };
   renderTodos();
+
+  let notes;
+  try { notes = JSON.parse(localStorage.getItem('studykit-notes')) || []; }
+  catch { notes = []; }
+  if (!Array.isArray(notes)) notes = [];
+  const noteList = document.getElementById('notes');
+  const noteCount = document.getElementById('note-count');
+  function saveNotes() { localStorage.setItem('studykit-notes', JSON.stringify(notes)); }
+  function renderNotes() {
+    const q = document.getElementById('note-search').value.trim().toLowerCase();
+    const shown = notes.filter((n) => !q || (n.title + ' ' + n.body).toLowerCase().includes(q));
+    noteCount.textContent = notes.length
+      ? shown.length + ' of ' + notes.length + ' notes shown. Notes are saved in this browser.'
+      : 'No notes yet. Save your first study note below.';
+    noteList.textContent = '';
+    shown.forEach((note) => {
+      const i = notes.indexOf(note);
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = note.title;
+      const span = document.createElement('span'); span.textContent = note.body;
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'secondary'; del.textContent = 'Delete note';
+      del.onclick = () => { notes.splice(i, 1); saveNotes(); renderNotes(); };
+      li.append(b, span, del);
+      noteList.appendChild(li);
+    });
+  }
+  document.getElementById('note-form').onsubmit = (event) => {
+    event.preventDefault();
+    const titleEl = document.getElementById('note-title');
+    const bodyEl = document.getElementById('note-body');
+    const title = titleEl.value.trim(), body = bodyEl.value.trim();
+    if (!title || !body) return;
+    notes.unshift({ title, body });
+    titleEl.value = ''; bodyEl.value = '';
+    saveNotes(); renderNotes(); titleEl.focus();
+  };
+  document.getElementById('note-search').oninput = renderNotes;
+  renderNotes();
 </script>
 </body>
 </html>
